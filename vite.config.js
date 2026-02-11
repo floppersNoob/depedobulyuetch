@@ -7,12 +7,25 @@ export default defineConfig({
         react(), // ✅ FIRST
         laravel({
             input: ['resources/js/app.jsx'],
-            refresh: true,
+            refresh: true, // Enable hot reload in development
+            buildDirectory: 'build', // Use build directory for production assets
+            buildSsrDirectory: 'bootstrap/ssr',
         }),
     ],
+    base: '/', // Base URL for Vite assets in development
     server: {
-        host: '127.0.0.1',
+        host: 'localhost', // Match development server
         port: 5173,
         strictPort: true,
+    },
+    build: {
+        outDir: 'public/build',
+        assetsDir: 'assets',
+        manifest: true,
+        rollupOptions: {
+            output: {
+                manualChunks: undefined, // Disable code splitting for simpler deployment
+            },
+        },
     },
 });

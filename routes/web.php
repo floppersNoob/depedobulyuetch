@@ -12,9 +12,15 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Root route - handle all methods for production compatibility
+Route::any('/', function () {
+    return redirect('/login');
+})->name('root');
+
+// Direct login route fallback
+Route::any('/login', function () {
+    return app('inertia')->render('Auth/Login');
+})->name('login.direct');
 
 // Public routes (accessible without authentication)
 Route::get('/employee-search', [EmployeeSearchController::class, 'index'])->name('employee.search');
@@ -65,3 +71,8 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// Fallback route for production - catch all unmatched routes
+Route::fallback(function () {
+    return redirect()->route('login');
+});

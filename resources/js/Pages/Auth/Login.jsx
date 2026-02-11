@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 export default function Login({ status, canResetPassword }) {
@@ -12,22 +12,25 @@ export default function Login({ status, canResetPassword }) {
 
     const submit = (e) => {
         e.preventDefault();
-
         post(route('login'), {
             onFinish: () => reset('password'),
         });
     };
+
+    // Use proper asset URLs for development
+    const DPWHLogo = '/assets/images/DPWH_logo.png';
+    const DPWHBackground = '/assets/images/DPWH_background.jpg';
 
     return (
         <div>
             <Head title="Admin Login" />
             <div 
                 className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat"
-                style={{ 
-                    backgroundImage: 'url(/assets/images/dpwh_background.jpg)',
+                style={{
+                    backgroundImage: `url(${DPWHBackground})`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
-                    backgroundAttachment: 'fixed'
+                    backgroundAttachment: 'fixed',
                 }}
             >
                 <div className="relative z-10 w-full max-w-3xl mx-4">
@@ -36,7 +39,7 @@ export default function Login({ status, canResetPassword }) {
                         <div className="w-full lg:w-1/2 bg-gradient-to-br from-orange-500 to-orange-600 p-6 flex flex-col justify-center items-center text-white">
                             <div className="mb-4">
                                 <img 
-                                    src="/assets/images/DPWH_logo.png" 
+                                    src={DPWHLogo}
                                     alt="DPWH Logo" 
                                     className="w-20 h-20 object-contain"
                                 />
