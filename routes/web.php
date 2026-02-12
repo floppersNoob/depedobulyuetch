@@ -7,18 +7,15 @@ use App\Http\Controllers\SectionController;
 use App\Http\Controllers\EmploymentStatusController;
 use App\Http\Controllers\User\EmployeeSearchController;
 use App\Http\Controllers\User\QuickVerifyController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
-
 
 // Root route - handle all methods for production compatibility
 Route::any('/', function () {
-    return redirect('/login');
+    return redirect('/employee-search');
 })->name('root');
 
-// Direct login route fallback
-Route::any('/login', function () {
+// GET /login shows Inertia Login page (POST /login is handled by auth.php for actual login)
+Route::get('/login', function () {
     return app('inertia')->render('Auth/Login');
 })->name('login.direct');
 
@@ -74,5 +71,5 @@ require __DIR__.'/auth.php';
 
 // Fallback route for production - catch all unmatched routes
 Route::fallback(function () {
-    return redirect()->route('login');
+    return redirect('/login');
 });

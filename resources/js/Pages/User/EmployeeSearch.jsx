@@ -15,6 +15,7 @@ export default function EmployeeSearch({ employees, offices, employmentStatuses,
 
     const debounceRef = useRef(null);
     const searchInputRef = useRef(null);
+    const userHasChangedFilter = useRef(false);
 
     // Keyboard navigation
     useEffect(() => {
@@ -55,8 +56,20 @@ export default function EmployeeSearch({ employees, offices, employmentStatuses,
         setSelectedPosition(params.get('position') || '');
     }, []);
 
-    // Debounced search / filter effect
+    // Cancel pending debounced search when user navigates away (e.g. clicks Login)
     useEffect(() => {
+        const remove = router.on('before', () => {
+            if (debounceRef.current) {
+                clearTimeout(debounceRef.current);
+                debounceRef.current = null;
+            }
+        });
+        return remove;
+    }, []);
+
+    // Debounced search / filter effect (only when user changes filters, not on initial URL sync)
+    useEffect(() => {
+        if (!userHasChangedFilter.current) return;
         if (debounceRef.current) clearTimeout(debounceRef.current);
         debounceRef.current = setTimeout(() => {
             setIsSearching(true);
@@ -185,7 +198,7 @@ export default function EmployeeSearch({ employees, offices, employmentStatuses,
                             type="text"
                             placeholder="Search employees..."
                             value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
+                            onChange={e => { userHasChangedFilter.current = true; setSearchTerm(e.target.value); }}
                             className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
                         />
                         <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -195,21 +208,21 @@ export default function EmployeeSearch({ employees, offices, employmentStatuses,
                     </div>
 
                     <div className="flex flex-wrap gap-2 md:gap-3 items-center">
-                        <select value={selectedOffice} onChange={e => setSelectedOffice(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 text-gray-700">
+                        <select value={selectedOffice} onChange={e => { userHasChangedFilter.current = true; setSelectedOffice(e.target.value); }} className="px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 text-gray-700">
                             <option value="">All Offices</option>
                             {offices?.map(office => (
                                 <option key={office.id} value={office.id}>{office.name}</option>
                             ))}
                         </select>
 
-                        <select value={selectedStatus} onChange={e => setSelectedStatus(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 text-gray-700">
+                        <select value={selectedStatus} onChange={e => { userHasChangedFilter.current = true; setSelectedStatus(e.target.value); }} className="px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 text-gray-700">
                             <option value="">All Status</option>
                             {employmentStatuses?.map(status => (
                                 <option key={status.id} value={status.id}>{status.name}</option>
                             ))}
                         </select>
 
-                        <select value={selectedPosition} onChange={e => setSelectedPosition(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 text-gray-700">
+                        <select value={selectedPosition} onChange={e => { userHasChangedFilter.current = true; setSelectedPosition(e.target.value); }} className="px-4 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 text-gray-700">
                             <option value="">All Positions</option>
                             {positions?.map((position, index) => (
                                 <option key={index} value={position}>{position}</option>
